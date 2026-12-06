@@ -107,5 +107,42 @@ class YenilikOyunuTest < Minitest::Test
     assert_equal 0, karneler[1].toplam_ceza
     assert_includes ekran, 'FAIL-CLOSED GÜVENLİK KAPISI DEVREYE GİRDİ'
     assert_includes ekran, 'ÇOKLU TUR OTURUM ÖZETİ'
+
+    # Adım 4 öncesinde modelin olasılık cevabının kullanıcıya sızdırılmadığının doğrulaması
+    karne_oncesi_ekran = ekran.split('ADIM 4 — OYUNLAŞTIRILMIŞ TRIZ & SYSTEM 1 KARNESİ').first
+    refute_includes karne_oncesi_ekran, 'Model %88', 'Karne öncesinde modelin cevabı kullanıcıya gösterilmemelidir!'
+    refute_includes karne_oncesi_ekran, 'Model %86', 'Karne öncesinde modelin cevabı kullanıcıya gösterilmemelidir!'
+  end
+
+  def test_hazir_senaryo_secimi_hatali_girdi_kurtarma_ve_fail_closed_ihlali
+    yanitlar = [
+      {
+        secim: 'other',
+        olasiliklar: { 'other' => 0.91, 'performans_hiz' => 0.09 },
+        gecikme_ms: 109.2
+      }
+    ]
+
+    # Boş niyet -> H1 hazır senaryosu -> geçersiz '99' -> '1' (model 'other' dediği için 5 ceza puanı fail-closed ihlali)
+    girdi = StringIO.new("\nH1\n99\n1\n")
+    cikti = StringIO.new
+
+    oyun = YenilikAlgoritmasi::YenilikOyunu.new(
+      decision_client: SahteKararIstemcisi.new(yanitlar),
+      input: girdi,
+      output: cikti,
+      renkli: false,
+      coklu_tur: false
+    )
+
+    karneler = oyun.baslat
+    ekran = cikti.string
+
+    assert_equal 1, karneler.size
+    assert karneler.first.fail_closed?
+    assert_equal 5, karneler.first.toplam_ceza
+    assert_includes ekran, 'Lütfen boş olmayan bir problem/niyet cümlesi girin.'
+    assert_includes ekran, 'Geçersiz giriş! Lütfen 1 ile 6 arasında bir sayı girin.'
+    assert_includes ekran, '5 ceza puanı'
   end
 end

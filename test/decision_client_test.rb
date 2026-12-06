@@ -141,4 +141,77 @@ class DecisionClientTest < Minitest::Test
       )
     end
   end
+
+  def test_openrouter_jev_basarili_karar_ve_dusuk_guven_fail_closed_davranisi
+    sahte_yanit = {
+      'id' => 'gen-dec-123',
+      'model' => 'typesafe/jev-1.14',
+      'provider' => 'TypeSafe',
+      'answers' => {
+        'celiski' => {
+          'type' => 'choice',
+          'choice' => 'bellek_ve_maliyet',
+          'confidence' => 0.34,
+          'probabilities' => {
+            'bellek_ve_maliyet' => 0.34,
+            'disa_bagimlilik' => 0.33,
+            'other' => 0.33
+          }
+        }
+      },
+      'usage' => { 'input_tokens' => 88, 'output_tokens' => 0 }
+    }
+
+    tasiyici = SahteHttpTasiyici.new(govde_hash: sahte_yanit)
+    sahte_env = {
+      'DECISION_PROVIDER' => 'openrouter',
+      'OPENROUTER_API_KEY' => 'test_only_openrouter_anahtari'
+    }
+
+    istemci = YenilikAlgoritmasi::DecisionClient.new(env: sahte_env, http_transport: tasiyici)
+    assert_equal :openrouter, istemci.saglayici
+
+    yanit = istemci.karar_ver(
+      soru_id: :celiski,
+      baglam: 'Belirsiz sistem senaryosu',
+      yonerge: 'Çelişkiyi seç',
+      criteria: {
+        bellek_ve_maliyet: 'Bellek artışı',
+        disa_bagimlilik: 'Bağımlılık artışı',
+        other: 'Hiçbiri'
+      }
+    )
+
+    assert_equal 'https://openrouter.ai/api/alpha/decisions', tasiyici.son_istek[:uri].to_s
+    assert_equal 'typesafe/jev-1.14', tasiyici.son_istek[:body_json]['model']
+    assert yanit.fail_closed?, 'Güven eşiğinin (%40) altındaki kararda fail_closed? devreye girmeli'
+  end
+
+  def test_refusal_ve_gecersiz_json_yanitlari_yakalanir
+    refusal_tasiyici = SahteHttpTasiyici.new(
+      govde_hash: {
+        'answers' => {
+          'soru' => { 'type' => 'refusal', 'reason' => 'Güvenlik politikası' }
+        }
+      }
+    )
+    istemci = YenilikAlgoritmasi::DecisionClient.new(
+      env: { 'GEMINI_API_KEY' => 'test_only_anahtar' },
+      http_transport: refusal_tasiyici
+    )
+
+    assert_raises(YenilikAlgoritmasi::DecisionClient::ApiHatasi) do
+      istemci.karar_ver(soru_id: 'soru', baglam: 'Test', yonerge: 'Seç', criteria: { 'a' => '1', 'b' => '2' })
+    end
+
+    bozuk_json_tasiyici = SahteHttpTasiyici.new(kod: 200, ham_govde: '{bozuk_json')
+    istemci_bozuk = YenilikAlgoritmasi::DecisionClient.new(
+      env: { 'GEMINI_API_KEY' => 'test_only_anahtar' },
+      http_transport: bozuk_json_tasiyici
+    )
+
+    assert_raises(YenilikAlgoritmasi::DecisionClient::ApiHatasi) do
+      istemci_bozuk.karar_ver(soru_id: 'soru', baglam: 'Test', yonerge: 'Seç', criteria: { 'a' => '1', 'b' => '2' })
+    end
+  end
 end

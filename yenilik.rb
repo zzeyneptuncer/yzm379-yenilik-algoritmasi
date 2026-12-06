@@ -9,6 +9,7 @@ require_relative 'lib/terminal_ui'
 require_relative 'lib/yenilik_oyunu'
 
 [$stdout, $stderr].each do |akis|
+  akis.sync = true if akis.respond_to?(:sync=)
   akis.set_encoding(Encoding::UTF_8) if akis.respond_to?(:set_encoding)
 end
 $stdin.set_encoding(Encoding::UTF_8) if $stdin.respond_to?(:set_encoding)
