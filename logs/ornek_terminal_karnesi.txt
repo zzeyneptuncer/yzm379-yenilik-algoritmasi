@@ -1,0 +1,263 @@
+╔════════════════════════════════════════════════════════════════════════════════════════════╗
+║            YAZILIM MÜHENDİSLİĞİ İÇİN TRIZ YENİLİK ALGORİTMASI (System 1 + TRIZ)            ║
+║  Aktif Karar Motoru: Google Gemini Decisions API (gemini-decision-1) [gemini-decision-1]   ║
+╚════════════════════════════════════════════════════════════════════════════════════════════╝
+
+
+┌─ [ADIM 1] Niyet / Yazılım Mühendisliği Problemi Girişi (Tur #1) ─────────────────────────
+│ Yaşadığınız yazılım/sistem mühendisliği darboğazını kendi cümlelerinizle yazın (Çıkış: q).
+│ İpucu — Kendi probleminizi doğrudan yazabilir veya örnek senaryo için H1..H5 girebilirsiniz:
+│   [H1] Uygulamam çok yavaş, ürün listeleme API ucu her istekte veritabanını yoruyor ve 2 saniye sürüyor.
+│   [H2] AI ajanlarıyla günde 10.000 satır kod üretiyoruz; code review darboğaz oldu ve ekibin teknik hakimiyeti eriyor.
+│   [H3] Kod tekrarını azaltmak için her mikroservise harici paketler ekledik ama üçüncü parti bağımlılık cehennemi oluştu.
+│   [H4] Kampanya anında eşzamanlı 50.000 sipariş geldiğinde senkron ödeme/bildirim hattımız kilitleniyor.
+│   [H5] Müşteri destek yönlendirmesinde sohbet LLM kullanıyoruz; hem 7 saniye sürüyor hem de bazen bozuk JSON uyduruyor.
+└─▸ Probleminiz / Niyetiniz: AI ile günde 10.000 satır kod üretiyoruz, code review darboğaz oldu.
+
+┌─ [ADIM 2] İyileştirilecek Yazılım Mühendisliği Problemini Seçin ─────────────────────────
+│ Hangi mühendislik parametresini iyileştirmek istiyorsunuz?
+│   1) Performans ve Yanıt Hızı [TRIZ #9 (Hız)]
+│      Uygulama, sorgu veya API uçlarının yavaş çalışması; yüksek gecikme (latency) darboğazı.
+│   2) Üretim Hızı ve Kod Teslim Akışı [TRIZ #39 (Üretkenlik)]
+│      AI veya geliştirici ekibin yüksek hızda ürettiği kodun inceleme, doğrulama ve teslimat darboğazı.
+│   3) Kod Tekrarını Azaltma ve Modülerlik [TRIZ #33 (Kullanım Kolaylığı / DRY)]
+│      Aynı iş mantığının farklı servis veya dosyalarda kopyalanması; ortak soyutlama eksikliği.
+│   4) Ölçeklenebilirlik ve Eşzamanlı Kapasite [TRIZ #26 (Kapasite / Miktar)]
+│      Artan kullanıcı trafiği, kuyruk yükü veya veri hacmi altında sistemin tıkanması.
+│   5) Güvenilirlik ve Tip/Şema Doğruluğu [TRIZ #27 (Güvenilirlik)]
+│      Çalışma zamanı çökmeleri, şema dışı hatalı AI çıktıları (halüsinasyon) ve kırılgan entegrasyonlar.
+│   6) Diğer / Kapsam Dışı (other/none — Fail-Closed) [Fail-Closed Sınır Kapısı]
+│      Girilen niyet yukarıdaki 5 yazılım mühendisliği probleminden hiçbirine uymuyor veya alan dışı.
+│ (Arka planda System 1 karar modeli paralel olarak olasılık dağılımını hesaplıyor...)
+└─▸ Seçiminiz (1-6): 2
+
+┌─ [ADIM 3A] Bozulan Parametreyi (Mühendislik Çelişkisini) Seçin ───────────────────────────
+│ 'Üretim Hızı ve Kod Teslim Akışı' parametresini iyileştirirken ne bozulur / negatif etkilenir?
+│   1) Bellek (RAM) ve Altyapı Maliyeti Artışı [TRIZ #2 / #19 (Ağırlık ve Enerji Harcaması)]
+│      Hız veya kapasite kazanmak için bellek tüketiminin, CPU yükünün ve bulut faturasının şişmesi.
+│   2) Code Review Darboğazı ve Teknik Hakimiyet Kaybı [TRIZ #37 (Kontrol ve Ölçüm Zorluğu)]
+│      Üretilen kod veya karar hacminin insan inceleme hızını aşması, ekip içi mimari hakimiyetin erimesi.
+│   3) Dışa Bağımlılık ve Mimari Karmaşıklık [TRIZ #36 (Aygıt Karmaşıklığı)]
+│      Üçüncü parti kütüphane/servis bağımlılığının, tedarik zinciri riskinin ve sıkı bağlılığın (coupling) artması.
+│   4) Veri Tutarlılığı (Consistency) veya Ek Gecikme [TRIZ #28 (Ölçüm Doğruluğu / Gecikme)]
+│      Bayat veri (stale cache) okuma riski ya da ek güvenlik/doğrulama katmanları yüzünden yanıt süresinin uzaması.
+│   5) Bakım, Hata Ayıklama ve Test Zorluğu [TRIZ #38 (Otomasyon Karmaşıklığı)]
+│      Eşzamanlılık (race condition), soyutlama katmanları ve dağıtık akışlar nedeniyle hata ayıklamanın zorlaşması.
+│   6) Diğer / Uygun Çelişki Yok (other/none — Fail-Closed) [Fail-Closed Sınır Kapısı]
+│      Bu iyileştirme senaryosunda yukarıdaki negatif etkilerden hiçbiri anlamlı biçimde oluşmuyor.
+│ (Arka planda System 1 karar modeli paralel olarak olasılık dağılımını hesaplıyor...)
+└─▸ Seçiminiz (1-6): 2
+
+┌─ [ADIM 3B] TRIZ Yazılım Mühendisliği Çözüm Prensibini Seçin ──────────────────────────────
+│ 'Üretim Hızı ve Kod Teslim Akışı' vs. 'Code Review Darboğazı ve Teknik Hakimiyet Kaybı' çelişkisini hangi TRIZ prensibi aşar?
+│   1) Kademeli Doğrulama (Otomatik Harness + Risk Tabanlı İnceleme) [TRIZ #15 & #23 (Dinamiklik ve Geri Bildirim)]
+│      Statik analiz, birim test kancası (bin/kontrol) ve risk skorlamasıyla rutin kodları otomatik doğrulayıp insan incelemesini kritik parçalara odaklar.
+│   2) Soyutlama (Port & Adapter / İnce İç Çekirdek) [TRIZ #1 & #24 (Bölümleme ve Aracı)]
+│      Ağır dış paketler yerine standart kütüphane üzerinde temiz arayüz sınırları tanımlayarak kod tekrarını bağımlılık yaratmadan çözer.
+│   3) System 1 Karar Kapısı (Kalibreli Olasılık ve Fail-Closed Yönlendirme) [TRIZ #2 (Ayırma / Taking Out)]
+│      Ağır metin üretimi yerine kapalı seçenek kümesinde ~100 ms kalibreli karar modeli kullanarak hem hızı hem tip güvenliğini korur.
+│   4) Değişmez Veri Yapıları (Immutability & Saf Fonksiyonlar) [TRIZ #35 (Parametre/Durum Değişimi)]
+│      Paylaşılan durumu (shared mutable state) ortadan kaldırarak paralel çalışmada yarış koşullarını ve test zorluğunu sıfırlar.
+│   5) Paralelleştirme (Eşzamanlı İş Parçacığı / Dağıtık Koşum) [TRIZ #5 (Birleştirme ve Paralellik)]
+│      Bağımsız alt görevleri eşzamanlı çalıştırarak toplam bekleme süresini en yavaş alt adıma indirger.
+│   6) Diğer / Uygun TRIZ Çözümü Yok (other/none — Fail-Closed) [Fail-Closed Sınır Kapısı]
+│      Sunulan TRIZ çözüm prensiplerinden hiçbiri bu çelişkiyi güvenli biçimde çözmüyor.
+│ (Arka planda System 1 karar modeli paralel olarak olasılık dağılımını hesaplıyor...)
+└─▸ Seçiminiz (1-6): 5
+
+╔════════════════════════════════════════════════════════════════════════════════════════════╗
+║                 ADIM 4 — OYUNLAŞTIRILMIŞ TRIZ & SYSTEM 1 KARNESİ (TUR #1)                  ║
+╚════════════════════════════════════════════════════════════════════════════════════════════╝
+  Niyet / Problem: AI ile günde 10.000 satır kod üretiyoruz, code review darboğaz oldu.
+  Karar Modeli   : Google Gemini Decisions API (gemini-decision-1) [gemini-decision-1]
+
+  Adım                │ Model #1 (%Güven)        │ Senin Seçimin (%Model) │ Ceza   │ Yanıt(ms)
+  ───────────────────┼──────────────────────────┼────────────────────────┼────────┼──────────
+  Adım 2 (Problem)    │ %88 Üretim Hızı ve Kod … │ Üretim Hızı ve Kod Te… │ 0 puan │   142.3 ms
+  Adım 3A (Çelişki)   │ %86 Code Review Darboğa… │ Code Review Darboğazı… │ 0 puan │   156.7 ms
+  Adım 3B (Çözüm)     │ %80 Kademeli Doğrulama   │ Paralelleştirme (%15)  │ 2 puan │   131.0 ms
+
+  ── Adım Adım Olasılık Karşılaştırması ──
+  • Adım 2 (Problem): Model %88 Üretim Hızı ve Kod Teslim Akışı dedi (2. güçlü: %6 Güvenilirlik ve Tip/Şema Doğruluğu). Sen Üretim Hızı ve Kod Teslim Akışı dedin → 0 ceza puanı (Tam Uyum!).
+    ↳ Not: Tam İsabet! System 1 karar modeliyle aynı birincil adayı seçtin.
+  • Adım 3A (Çelişki): Model %86 Code Review Darboğazı ve Teknik Hakimiyet Kaybı dedi (2. güçlü: %9 Bakım, Hata Ayıklama ve Test Zorluğu). Sen Code Review Darboğazı ve Teknik Hakimiyet Kaybı dedin → 0 ceza puanı (Tam Uyum!).
+    ↳ Not: Tam İsabet! System 1 karar modeliyle aynı birincil adayı seçtin.
+  • Adım 3B (Çözüm): Model %80 Kademeli Doğrulama dedi (2. güçlü: %15 Paralelleştirme). Sen Paralelleştirme dedin → 2 ceza puanı.
+    ↳ Not: Makul mühendislik alternatifi; ancak birincil TRIZ çözümü kadar baskın değil.
+
+  ── ⚡ Hız Ölçümü: System 1 (Karar Modeli) vs. System 2 (Generative LLM) ──
+  • System 1 Canlı Toplam Süre   : 430.0 ms (Ortalama: 143.33 ms/adım | Çıktı Tokenı: 0)
+  • System 2 LLM Referans Süresi : 15.000 - 33.000 ms (Adım başı 5.000 - 11.000 ms, serbest metin üretimi)
+  • Canlı Hızlanma Katsayısı     : ~55.8x DAHA HIZLI
+    ↳ Ölçüm Notu: System 1 karar modeli 3 kararı toplam 430.0 ms'de (ort. 143.33 ms/karar, 0 çıktı tokenı) üretti; serbest metin üreten System 2 LLM'e (~8.000 ms/karar) kıyasla ~55.8x daha hızlı!
+
+  ── 🏆 Oyunlaştırma Skoru ve Rozetler ──
+  • Toplam Ceza Puanı : 2 ceza puanı
+  • Toplam Deneyim    : 85 XP (Model Uyum Oranı: %81.0)
+  • Mühendislik Ünvanı: Kıdemli TRIZ Mühendisi (Seviye 4)
+  • Rozetler          : [Işık Hızı Refleksi (<350 ms)]
+
+└─▸ Yeni bir mühendislik senaryosu ile yeni tura geçmek ister misiniz? [e/H]: e
+
+┌─ [ADIM 1] Niyet / Yazılım Mühendisliği Problemi Girişi (Tur #2) ─────────────────────────
+│ Yaşadığınız yazılım/sistem mühendisliği darboğazını kendi cümlelerinizle yazın (Çıkış: q).
+│ İpucu — Kendi probleminizi doğrudan yazabilir veya örnek senaryo için H1..H5 girebilirsiniz:
+│   [H1] Uygulamam çok yavaş, ürün listeleme API ucu her istekte veritabanını yoruyor ve 2 saniye sürüyor.
+│   [H2] AI ajanlarıyla günde 10.000 satır kod üretiyoruz; code review darboğaz oldu ve ekibin teknik hakimiyeti eriyor.
+│   [H3] Kod tekrarını azaltmak için her mikroservise harici paketler ekledik ama üçüncü parti bağımlılık cehennemi oluştu.
+│   [H4] Kampanya anında eşzamanlı 50.000 sipariş geldiğinde senkron ödeme/bildirim hattımız kilitleniyor.
+│   [H5] Müşteri destek yönlendirmesinde sohbet LLM kullanıyoruz; hem 7 saniye sürüyor hem de bazen bozuk JSON uyduruyor.
+└─▸ Probleminiz / Niyetiniz: Uygulamam çok yavaş, ürün listeleme sorgusu her istekte 2 saniye sürüyor.
+
+┌─ [ADIM 2] İyileştirilecek Yazılım Mühendisliği Problemini Seçin ─────────────────────────
+│ Hangi mühendislik parametresini iyileştirmek istiyorsunuz?
+│   1) Performans ve Yanıt Hızı [TRIZ #9 (Hız)]
+│      Uygulama, sorgu veya API uçlarının yavaş çalışması; yüksek gecikme (latency) darboğazı.
+│   2) Üretim Hızı ve Kod Teslim Akışı [TRIZ #39 (Üretkenlik)]
+│      AI veya geliştirici ekibin yüksek hızda ürettiği kodun inceleme, doğrulama ve teslimat darboğazı.
+│   3) Kod Tekrarını Azaltma ve Modülerlik [TRIZ #33 (Kullanım Kolaylığı / DRY)]
+│      Aynı iş mantığının farklı servis veya dosyalarda kopyalanması; ortak soyutlama eksikliği.
+│   4) Ölçeklenebilirlik ve Eşzamanlı Kapasite [TRIZ #26 (Kapasite / Miktar)]
+│      Artan kullanıcı trafiği, kuyruk yükü veya veri hacmi altında sistemin tıkanması.
+│   5) Güvenilirlik ve Tip/Şema Doğruluğu [TRIZ #27 (Güvenilirlik)]
+│      Çalışma zamanı çökmeleri, şema dışı hatalı AI çıktıları (halüsinasyon) ve kırılgan entegrasyonlar.
+│   6) Diğer / Kapsam Dışı (other/none — Fail-Closed) [Fail-Closed Sınır Kapısı]
+│      Girilen niyet yukarıdaki 5 yazılım mühendisliği probleminden hiçbirine uymuyor veya alan dışı.
+│ (Arka planda System 1 karar modeli paralel olarak olasılık dağılımını hesaplıyor...)
+└─▸ Seçiminiz (1-6): 1
+
+┌─ [ADIM 3A] Bozulan Parametreyi (Mühendislik Çelişkisini) Seçin ───────────────────────────
+│ 'Performans ve Yanıt Hızı' parametresini iyileştirirken ne bozulur / negatif etkilenir?
+│   1) Bellek (RAM) ve Altyapı Maliyeti Artışı [TRIZ #2 / #19 (Ağırlık ve Enerji Harcaması)]
+│      Hız veya kapasite kazanmak için bellek tüketiminin, CPU yükünün ve bulut faturasının şişmesi.
+│   2) Code Review Darboğazı ve Teknik Hakimiyet Kaybı [TRIZ #37 (Kontrol ve Ölçüm Zorluğu)]
+│      Üretilen kod veya karar hacminin insan inceleme hızını aşması, ekip içi mimari hakimiyetin erimesi.
+│   3) Dışa Bağımlılık ve Mimari Karmaşıklık [TRIZ #36 (Aygıt Karmaşıklığı)]
+│      Üçüncü parti kütüphane/servis bağımlılığının, tedarik zinciri riskinin ve sıkı bağlılığın (coupling) artması.
+│   4) Veri Tutarlılığı (Consistency) veya Ek Gecikme [TRIZ #28 (Ölçüm Doğruluğu / Gecikme)]
+│      Bayat veri (stale cache) okuma riski ya da ek güvenlik/doğrulama katmanları yüzünden yanıt süresinin uzaması.
+│   5) Bakım, Hata Ayıklama ve Test Zorluğu [TRIZ #38 (Otomasyon Karmaşıklığı)]
+│      Eşzamanlılık (race condition), soyutlama katmanları ve dağıtık akışlar nedeniyle hata ayıklamanın zorlaşması.
+│   6) Diğer / Uygun Çelişki Yok (other/none — Fail-Closed) [Fail-Closed Sınır Kapısı]
+│      Bu iyileştirme senaryosunda yukarıdaki negatif etkilerden hiçbiri anlamlı biçimde oluşmuyor.
+│ (Arka planda System 1 karar modeli paralel olarak olasılık dağılımını hesaplıyor...)
+└─▸ Seçiminiz (1-6): 1
+
+┌─ [ADIM 3B] TRIZ Yazılım Mühendisliği Çözüm Prensibini Seçin ──────────────────────────────
+│ 'Performans ve Yanıt Hızı' vs. 'Bellek (RAM) ve Altyapı Maliyeti Artışı' çelişkisini hangi TRIZ prensibi aşar?
+│   1) Önbellekleme (Akıllı Cache & Olay Tabanlı Invalidation) [TRIZ #10 (Önceden Eylem / Preliminary Action)]
+│      Sık okunan hesaplamaları TTL ve olay güdümlü geçersiz kılma ile bellekte hazır tutarak gecikmeyi düşürür.
+│   2) Asenkron Kuyruk (Arka Plan İşçileri ve Geri Basınç) [TRIZ #20 (Sürekli Faydalı Etki / Tembel Yürütme)]
+│      Kritik olmayan ağır işleri ana istek yolundan ayırıp kuyruğa alarak ani trafik artışlarını (spike) sönümler.
+│   3) Paralelleştirme (Eşzamanlı İş Parçacığı / Dağıtık Koşum) [TRIZ #5 (Birleştirme ve Paralellik)]
+│      Bağımsız alt görevleri eşzamanlı çalıştırarak toplam bekleme süresini en yavaş alt adıma indirger.
+│   4) System 1 Karar Kapısı (Kalibreli Olasılık ve Fail-Closed Yönlendirme) [TRIZ #2 (Ayırma / Taking Out)]
+│      Ağır metin üretimi yerine kapalı seçenek kümesinde ~100 ms kalibreli karar modeli kullanarak hem hızı hem tip güvenliğini korur.
+│   5) Soyutlama (Port & Adapter / İnce İç Çekirdek) [TRIZ #1 & #24 (Bölümleme ve Aracı)]
+│      Ağır dış paketler yerine standart kütüphane üzerinde temiz arayüz sınırları tanımlayarak kod tekrarını bağımlılık yaratmadan çözer.
+│   6) Diğer / Uygun TRIZ Çözümü Yok (other/none — Fail-Closed) [Fail-Closed Sınır Kapısı]
+│      Sunulan TRIZ çözüm prensiplerinden hiçbiri bu çelişkiyi güvenli biçimde çözmüyor.
+│ (Arka planda System 1 karar modeli paralel olarak olasılık dağılımını hesaplıyor...)
+└─▸ Seçiminiz (1-6): 1
+
+╔════════════════════════════════════════════════════════════════════════════════════════════╗
+║                 ADIM 4 — OYUNLAŞTIRILMIŞ TRIZ & SYSTEM 1 KARNESİ (TUR #2)                  ║
+╚════════════════════════════════════════════════════════════════════════════════════════════╝
+  Niyet / Problem: Uygulamam çok yavaş, ürün listeleme sorgusu her istekte 2 saniye sürüyor.
+  Karar Modeli   : Google Gemini Decisions API (gemini-decision-1) [gemini-decision-1]
+
+  Adım                │ Model #1 (%Güven)        │ Senin Seçimin (%Model) │ Ceza   │ Yanıt(ms)
+  ───────────────────┼──────────────────────────┼────────────────────────┼────────┼──────────
+  Adım 2 (Problem)    │ %91 Performans ve Yanıt… │ Performans ve Yanıt H… │ 0 puan │   118.4 ms
+  Adım 3A (Çelişki)   │ %82 Bellek               │ Bellek (%82)           │ 0 puan │   129.8 ms
+  Adım 3B (Çözüm)     │ %84 Önbellekleme         │ Önbellekleme (%84)     │ 0 puan │   124.6 ms
+
+  ── Adım Adım Olasılık Karşılaştırması ──
+  • Adım 2 (Problem): Model %91 Performans ve Yanıt Hızı dedi (2. güçlü: %6 Ölçeklenebilirlik ve Eşzamanlı Kapasite). Sen Performans ve Yanıt Hızı dedin → 0 ceza puanı (Tam Uyum!).
+    ↳ Not: Tam İsabet! System 1 karar modeliyle aynı birincil adayı seçtin.
+  • Adım 3A (Çelişki): Model %82 Bellek dedi (2. güçlü: %13 Veri Tutarlılığı). Sen Bellek dedin → 0 ceza puanı (Tam Uyum!).
+    ↳ Not: Tam İsabet! System 1 karar modeliyle aynı birincil adayı seçtin.
+  • Adım 3B (Çözüm): Model %84 Önbellekleme dedi (2. güçlü: %10 Asenkron Kuyruk). Sen Önbellekleme dedin → 0 ceza puanı (Tam Uyum!).
+    ↳ Not: Tam İsabet! System 1 karar modeliyle aynı birincil adayı seçtin.
+
+  ── ⚡ Hız Ölçümü: System 1 (Karar Modeli) vs. System 2 (Generative LLM) ──
+  • System 1 Canlı Toplam Süre   : 372.8 ms (Ortalama: 124.27 ms/adım | Çıktı Tokenı: 0)
+  • System 2 LLM Referans Süresi : 15.000 - 33.000 ms (Adım başı 5.000 - 11.000 ms, serbest metin üretimi)
+  • Canlı Hızlanma Katsayısı     : ~64.4x DAHA HIZLI
+    ↳ Ölçüm Notu: System 1 karar modeli 3 kararı toplam 372.8 ms'de (ort. 124.27 ms/karar, 0 çıktı tokenı) üretti; serbest metin üreten System 2 LLM'e (~8.000 ms/karar) kıyasla ~64.4x daha hızlı!
+
+  ── 🏆 Oyunlaştırma Skoru ve Rozetler ──
+  • Toplam Ceza Puanı : 0 ceza puanı
+  • Toplam Deneyim    : 105 XP (Model Uyum Oranı: %100.0)
+  • Mühendislik Ünvanı: Altshuller Başmimarı (Seviye 5 - Kusursuz Senkron)
+  • Rozetler          : [Kusursuz System 1 Senkronu] [Işık Hızı Refleksi (<350 ms)] [TRIZ Çelişki Avcısı] [Çoklu Senaryo Ustası (Tur 2)]
+
+└─▸ Yeni bir mühendislik senaryosu ile yeni tura geçmek ister misiniz? [e/H]: e
+
+┌─ [ADIM 1] Niyet / Yazılım Mühendisliği Problemi Girişi (Tur #3) ─────────────────────────
+│ Yaşadığınız yazılım/sistem mühendisliği darboğazını kendi cümlelerinizle yazın (Çıkış: q).
+│ İpucu — Kendi probleminizi doğrudan yazabilir veya örnek senaryo için H1..H5 girebilirsiniz:
+│   [H1] Uygulamam çok yavaş, ürün listeleme API ucu her istekte veritabanını yoruyor ve 2 saniye sürüyor.
+│   [H2] AI ajanlarıyla günde 10.000 satır kod üretiyoruz; code review darboğaz oldu ve ekibin teknik hakimiyeti eriyor.
+│   [H3] Kod tekrarını azaltmak için her mikroservise harici paketler ekledik ama üçüncü parti bağımlılık cehennemi oluştu.
+│   [H4] Kampanya anında eşzamanlı 50.000 sipariş geldiğinde senkron ödeme/bildirim hattımız kilitleniyor.
+│   [H5] Müşteri destek yönlendirmesinde sohbet LLM kullanıyoruz; hem 7 saniye sürüyor hem de bazen bozuk JSON uyduruyor.
+└─▸ Probleminiz / Niyetiniz: Bugün akşam yemeğinde ne pişirsem?
+
+┌─ [ADIM 2] İyileştirilecek Yazılım Mühendisliği Problemini Seçin ─────────────────────────
+│ Hangi mühendislik parametresini iyileştirmek istiyorsunuz?
+│   1) Performans ve Yanıt Hızı [TRIZ #9 (Hız)]
+│      Uygulama, sorgu veya API uçlarının yavaş çalışması; yüksek gecikme (latency) darboğazı.
+│   2) Üretim Hızı ve Kod Teslim Akışı [TRIZ #39 (Üretkenlik)]
+│      AI veya geliştirici ekibin yüksek hızda ürettiği kodun inceleme, doğrulama ve teslimat darboğazı.
+│   3) Kod Tekrarını Azaltma ve Modülerlik [TRIZ #33 (Kullanım Kolaylığı / DRY)]
+│      Aynı iş mantığının farklı servis veya dosyalarda kopyalanması; ortak soyutlama eksikliği.
+│   4) Ölçeklenebilirlik ve Eşzamanlı Kapasite [TRIZ #26 (Kapasite / Miktar)]
+│      Artan kullanıcı trafiği, kuyruk yükü veya veri hacmi altında sistemin tıkanması.
+│   5) Güvenilirlik ve Tip/Şema Doğruluğu [TRIZ #27 (Güvenilirlik)]
+│      Çalışma zamanı çökmeleri, şema dışı hatalı AI çıktıları (halüsinasyon) ve kırılgan entegrasyonlar.
+│   6) Diğer / Kapsam Dışı (other/none — Fail-Closed) [Fail-Closed Sınır Kapısı]
+│      Girilen niyet yukarıdaki 5 yazılım mühendisliği probleminden hiçbirine uymuyor veya alan dışı.
+│ (Arka planda System 1 karar modeli paralel olarak olasılık dağılımını hesaplıyor...)
+└─▸ Seçiminiz (1-6): 6
+
+╔════════════════════════════════════════════════════════════════════════════════════════════╗
+║                  ⚠ FAIL-CLOSED GÜVENLİK KAPISI DEVREYE GİRDİ (other/none)                  ║
+╚════════════════════════════════════════════════════════════════════════════════════════════╝
+  System 1 karar modeli 'Adım 2 (Problem)' aşamasında seçenek kümesinde güvenli bir karşılık bulamadı (other/none olasılığı: %94.0, en yüksek güven: %94.0). Uydurma TRIZ önerisi üretmemek için akış fail-closed ilkesiyle güvenli biçimde sonlandırıldı.
+
+╔════════════════════════════════════════════════════════════════════════════════════════════╗
+║                 ADIM 4 — OYUNLAŞTIRILMIŞ TRIZ & SYSTEM 1 KARNESİ (TUR #3)                  ║
+╚════════════════════════════════════════════════════════════════════════════════════════════╝
+  Niyet / Problem: Bugün akşam yemeğinde ne pişirsem?
+  Karar Modeli   : Google Gemini Decisions API (gemini-decision-1) [gemini-decision-1]
+
+  Adım                │ Model #1 (%Güven)        │ Senin Seçimin (%Model) │ Ceza   │ Yanıt(ms)
+  ───────────────────┼──────────────────────────┼────────────────────────┼────────┼──────────
+  Adım 2 (Problem)    │ %94 Diğer / Kapsam Dışı  │ Diğer / Kapsam Dışı (… │ 0 puan │   108.5 ms
+
+  ── Adım Adım Olasılık Karşılaştırması ──
+  • Adım 2 (Problem): Model %94 Diğer / Kapsam Dışı dedi (2. güçlü: %2 Performans ve Yanıt Hızı). Sen Diğer / Kapsam Dışı dedin → 0 ceza puanı (Tam Uyum!).
+    ↳ Not: Kapsam dışı / karşılıksız durumu doğru yakaladın (Fail-Closed Korundu).
+
+  ── ⚡ Hız Ölçümü: System 1 (Karar Modeli) vs. System 2 (Generative LLM) ──
+  • System 1 Canlı Toplam Süre   : 108.5 ms (Ortalama: 108.5 ms/adım | Çıktı Tokenı: 0)
+  • System 2 LLM Referans Süresi : 5.000 - 11.000 ms (Adım başı 5.000 - 11.000 ms, serbest metin üretimi)
+  • Canlı Hızlanma Katsayısı     : ~73.7x DAHA HIZLI
+    ↳ Ölçüm Notu: System 1 karar modeli 1 kararı toplam 108.5 ms'de (ort. 108.5 ms/karar, 0 çıktı tokenı) üretti; serbest metin üreten System 2 LLM'e (~8.000 ms/karar) kıyasla ~73.7x daha hızlı!
+
+  ── 🏆 Oyunlaştırma Skoru ve Rozetler ──
+  • Toplam Ceza Puanı : 0 ceza puanı
+  • Toplam Deneyim    : 35 XP (Model Uyum Oranı: %100.0)
+  • Mühendislik Ünvanı: Fail-Closed Sınır Muhafızı (S-Seviye)
+  • Rozetler          : [Kusursuz System 1 Senkronu] [Fail-Closed Muhafızı] [Işık Hızı Refleksi (<350 ms)] [Çoklu Senaryo Ustası (Tur 3)]
+
+└─▸ Yeni bir mühendislik senaryosu ile yeni tura geçmek ister misiniz? [e/H]: h
+
+┌─ ÇOKLU TUR OTURUM ÖZETİ ──────────────────────────────────────────────────────────────────
+│ Tamamlanan Tur Sayısı : 3 tur (7 paralel karar)
+│ Toplam Ceza Puanı     : 2 ceza puanı
+│ Toplam Kazanılan XP   : 225 XP (Ortalama Uyum: %93.7)
+│ Ortalama System 1 Hızı: 130.19 ms / karar
+│ Kazanılan Rozetler    : Işık Hızı Refleksi (<350 ms) | Kusursuz System 1 Senkronu | TRIZ Çelişki Avcısı | Çoklu Senaryo Ustası (Tur 2) | Fail-Closed Muhafızı | Çoklu Senaryo Ustası (Tur 3)
+└───────────────────────────────────────────────────────────────────────────────────────────

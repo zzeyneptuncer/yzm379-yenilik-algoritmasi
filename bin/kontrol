@@ -91,7 +91,7 @@ def calistir
   end
 
   baslik('3/5 Gizli Anahtar (Secret Leak) ve ENV.fetch Denetimi')
-  taranacaklar = Dir.glob(File.join(KOK_DIZIN, '{yenilik.rb,AGENTS.md,README.md,lib/**/*.rb,test/**/*.rb}')).sort
+  taranacaklar = Dir.glob(File.join(KOK_DIZIN, '{yenilik.rb,Rakefile,AGENTS.md,README.md,lib/**/*.rb,test/**/*.rb,logs/**/*}')).sort
   taranacaklar.each do |tam_yol|
     next unless File.file?(tam_yol)
 

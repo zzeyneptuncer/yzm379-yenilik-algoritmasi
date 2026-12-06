@@ -1,0 +1,52 @@
+Run options: --seed 65360
+
+# Running:
+
+..................
+
+Finished in 0.004590s, 3921.6540 runs/s, 238349.4181 assertions/s.
+
+18 runs, 1094 assertions, 0 failures, 0 errors, 0 skips
+
+=== 1/5 Zorunlu Dosyalar ve .ruby-version Denetimi ===
+  [OK] .ruby-version
+  [OK] AGENTS.md
+  [OK] CLAUDE.md
+  [OK] README.md
+  [OK] yenilik.rb
+  [OK] lib/triz_matrisi.rb
+  [OK] lib/decision_client.rb
+  [OK] lib/karne_hesaplayici.rb
+  [OK] lib/terminal_ui.rb
+  [OK] lib/yenilik_oyunu.rb
+  [OK] test/triz_matrisi_test.rb
+  [OK] test/decision_client_test.rb
+  [OK] test/karne_hesaplayici_test.rb
+  [OK] test/yenilik_oyunu_test.rb
+  [OK] .ruby-version = 3.4 (Aktif Ruby: 3.4.7)
+
+=== 2/5 Ruby Sözdizimi Denetimi (ruby -c) ===
+  [OK] bin/kontrol
+  [OK] lib/decision_client.rb
+  [OK] lib/karne_hesaplayici.rb
+  [OK] lib/terminal_ui.rb
+  [OK] lib/triz_matrisi.rb
+  [OK] lib/yenilik_oyunu.rb
+  [OK] test/decision_client_test.rb
+  [OK] test/karne_hesaplayici_test.rb
+  [OK] test/run_all.rb
+  [OK] test/triz_matrisi_test.rb
+  [OK] test/yenilik_oyunu_test.rb
+  [OK] yenilik.rb
+
+=== 3/5 Gizli Anahtar (Secret Leak) ve ENV.fetch Denetimi ===
+  [OK] API anahtarı ENV.fetch(...) üzerinden okunuyor, gömülü anahtar bulunmadı.
+
+=== 4/5 Statik Anayasa Denetimi (method_missing & Monkey Patch Yasağı) ===
+  [OK] frozen_string_literal, method_missing ve monkey patch kontrolleri temiz.
+
+=== 5/5 Ağsız Minitest Birim Test Paketi (test/run_all.rb) ===
+
+------------------------------------------------------------
+[BAŞARILI] Tüm Harness kontrolleri ve Minitest birim testleri YEŞİL!
+------------------------------------------------------------

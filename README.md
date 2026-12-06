@@ -74,7 +74,8 @@ Bu nedenle **varsayım veya uydurma şirket ismi yazmak yerine**, Fortune 500 ş
 ├── .gitignore                     # .env ve gizli anahtar sızıntısı koruması
 ├── AGENTS.md                      # Ajan ve proje mühendislik anayasası
 ├── CLAUDE.md -> AGENTS.md         # Sembolik bağ (Git mode 120000)
-├── README.md                      # Fortune 500 + Jev araştırması, kurulum ve örnek çıktı
+├── Rakefile                       # Standart `rake` / `rake test` görev tanımı
+├── README.md                      # Fortune 500 + Jev araştırması, kurulum ve örnek çıktılar
 ├── yenilik.rb                     # Ana CLI giriş noktası (`ruby yenilik.rb`)
 ├── bin/
 │   └── kontrol                    # Sözdizimi + Secret taraması + Anayasa + Minitest kancası
@@ -84,12 +85,15 @@ Bu nedenle **varsayım veya uydurma şirket ismi yazmak yerine**, Fortune 500 ş
 │   ├── karne_hesaplayici.rb       # Olasılık tabanlı ceza puanı, XP, rozet ve hız kıyas motoru
 │   ├── terminal_ui.rb             # Renkli ANSI tablo ve terminal sunum katmanı
 │   └── yenilik_oyunu.rb           # Paralel Thread.new yürütmeli 4 adımlı interaktif akış
-└── test/
-    ├── run_all.rb                 # Tüm Minitest birim testlerini tek seferde koşan yükleyici
-    ├── triz_matrisi_test.rb       # 5x5 çelişki matrisi ve Symbol/String güvenlik testleri
-    ├── decision_client_test.rb    # Sahte HTTP taşıyıcıyla ağsız API ve ENV.fetch testleri
-    ├── karne_hesaplayici_test.rb  # Ceza puanı basamakları, fail-closed ve ms kıyas testleri
-    └── yenilik_oyunu_test.rb      # Uçtan uca 4 adımlı CLI, fail-closed ve çoklu tur testi
+├── test/
+│   ├── run_all.rb                 # Tüm Minitest birim testlerini tek seferde koşan yükleyici
+│   ├── triz_matrisi_test.rb       # 5x5 çelişki matrisi ve Symbol/String güvenlik testleri
+│   ├── decision_client_test.rb    # Sahte HTTP taşıyıcıyla ağsız API ve ENV.fetch testleri
+│   ├── karne_hesaplayici_test.rb  # Ceza puanı basamakları, fail-closed ve ms kıyas testleri
+│   └── yenilik_oyunu_test.rb      # Uçtan uca 4 adımlı CLI, fail-closed ve çoklu tur testi
+└── logs/
+    ├── ornek_terminal_karnesi.txt     # 3 turluk tam uygulama ve karne çıktısı kaydı
+    └── kontrol_ve_minitest_ciktisi.txt # bin/kontrol ve Minitest yeşil doğrulama çıktısı
 ```
 
 ---
@@ -156,19 +160,23 @@ ruby yenilik.rb --single-round  # Tek tur sonunda oturumu kapatır
 
 ---
 
-## 5. Örnek Terminal ve Karne Çıktısı
+## 5. Örnek Terminal ve Karne Çıktıları
+
+3 turluk kesintisiz tam terminal kaydının tamamı depo içindeki [`logs/ornek_terminal_karnesi.txt`](logs/ornek_terminal_karnesi.txt) dosyasında yer almaktadır.
+
+### 5.1. Tur #1 — 4 Adımlı Akış, Ceza Puanı ve System 1 vs. System 2 Hız Karnesi
 
 ```text
 ╔════════════════════════════════════════════════════════════════════════════════════════════╗
-║           YAZILIM MÜHENDİSLİĞİ İÇİN TRIZ YENİLİK ALGORİTMASI (System 1 + TRIZ)             ║
-║             Aktif Karar Motoru: Google Gemini Decisions API [gemini-decision-1]            ║
+║            YAZILIM MÜHENDİSLİĞİ İÇİN TRIZ YENİLİK ALGORİTMASI (System 1 + TRIZ)            ║
+║  Aktif Karar Motoru: Google Gemini Decisions API (gemini-decision-1) [gemini-decision-1]   ║
 ╚════════════════════════════════════════════════════════════════════════════════════════════╝
 
-┌─ [ADIM 1] Niyet / Yazılım Mühendisliği Problemi Girişi (Tur #1) ──────────────────────────
+┌─ [ADIM 1] Niyet / Yazılım Mühendisliği Problemi Girişi (Tur #1) ─────────────────────────
 │ Yaşadığınız yazılım/sistem mühendisliği darboğazını kendi cümlelerinizle yazın (Çıkış: q).
 └─▸ Probleminiz / Niyetiniz: AI ile günde 10.000 satır kod üretiyoruz, code review darboğaz oldu.
 
-┌─ [ADIM 2] İyileştirilecek Yazılım Mühendisliği Problemini Seçin ──────────────────────────
+┌─ [ADIM 2] İyileştirilecek Yazılım Mühendisliği Problemini Seçin ─────────────────────────
 │   1) Performans ve Yanıt Hızı [TRIZ #9 (Hız)]
 │   2) Üretim Hızı ve Kod Teslim Akışı [TRIZ #39 (Üretkenlik)]
 │   3) Kod Tekrarını Azaltma ve Modülerlik [TRIZ #33 (Kullanım Kolaylığı / DRY)]
@@ -199,20 +207,20 @@ ruby yenilik.rb --single-round  # Tek tur sonunda oturumu kapatır
 └─▸ Seçiminiz (1-6): 5
 
 ╔════════════════════════════════════════════════════════════════════════════════════════════╗
-║            ADIM 4 — OYUNLAŞTIRILMIŞ TRIZ & SYSTEM 1 KARNESİ (TUR #1)                       ║
+║                 ADIM 4 — OYUNLAŞTIRILMIŞ TRIZ & SYSTEM 1 KARNESİ (TUR #1)                  ║
 ╚════════════════════════════════════════════════════════════════════════════════════════════╝
   Niyet / Problem: AI ile günde 10.000 satır kod üretiyoruz, code review darboğaz oldu.
   Karar Modeli   : Google Gemini Decisions API (gemini-decision-1) [gemini-decision-1]
 
   Adım                │ Model #1 (%Güven)        │ Senin Seçimin (%Model) │ Ceza   │ Yanıt(ms)
-  ────────────────────┼──────────────────────────┼────────────────────────┼────────┼──────────
-  Adım 2 (Problem)    │ %88 Üretim Hızı ve Kod … │ Üretim Hızı ve … (%88) │ 0 puan │   142.3 ms
-  Adım 3A (Çelişki)   │ %86 Code Review Darboğa… │ Code Review Dar… (%86) │ 0 puan │   156.7 ms
+  ───────────────────┼──────────────────────────┼────────────────────────┼────────┼──────────
+  Adım 2 (Problem)    │ %88 Üretim Hızı ve Kod … │ Üretim Hızı ve Kod Te… │ 0 puan │   142.3 ms
+  Adım 3A (Çelişki)   │ %86 Code Review Darboğa… │ Code Review Darboğazı… │ 0 puan │   156.7 ms
   Adım 3B (Çözüm)     │ %80 Kademeli Doğrulama   │ Paralelleştirme (%15)  │ 2 puan │   131.0 ms
 
   ── Adım Adım Olasılık Karşılaştırması ──
-  • Adım 2 (Problem): Model %88 Üretim Hızı ve Kod Teslim Akışı dedi (2. güçlü: %8 Güvenilirlik ve Tip/Şema Doğruluğu). Sen Üretim Hızı ve Kod Teslim Akışı dedin → 0 ceza puanı (Tam Uyum!).
-  • Adım 3A (Çelişki): Model %86 Code Review Darboğazı ve Teknik Hakimiyet Kaybı dedi (2. güçlü: %10 Bakım, Hata Ayıklama ve Test Zorluğu). Sen Code Review Darboğazı ve Teknik Hakimiyet Kaybı dedin → 0 ceza puanı (Tam Uyum!).
+  • Adım 2 (Problem): Model %88 Üretim Hızı ve Kod Teslim Akışı dedi (2. güçlü: %6 Güvenilirlik ve Tip/Şema Doğruluğu). Sen Üretim Hızı ve Kod Teslim Akışı dedin → 0 ceza puanı (Tam Uyum!).
+  • Adım 3A (Çelişki): Model %86 Code Review Darboğazı ve Teknik Hakimiyet Kaybı dedi (2. güçlü: %9 Bakım, Hata Ayıklama ve Test Zorluğu). Sen Code Review Darboğazı ve Teknik Hakimiyet Kaybı dedin → 0 ceza puanı (Tam Uyum!).
   • Adım 3B (Çözüm): Model %80 Kademeli Doğrulama dedi (2. güçlü: %15 Paralelleştirme). Sen Paralelleştirme dedin → 2 ceza puanı.
 
   ── ⚡ Hız Ölçümü: System 1 (Karar Modeli) vs. System 2 (Generative LLM) ──
@@ -228,16 +236,69 @@ ruby yenilik.rb --single-round  # Tek tur sonunda oturumu kapatır
   • Rozetler          : [Işık Hızı Refleksi (<350 ms)]
 ```
 
+### 5.2. Fail-Closed (`other/none`) Kapısı ve Çoklu Tur Oturum Özeti Çıktısı
+
+```text
+└─▸ Probleminiz / Niyetiniz: Bugün akşam yemeğinde ne pişirsem?
+└─▸ Seçiminiz (1-6): 6
+
+╔════════════════════════════════════════════════════════════════════════════════════════════╗
+║                  ⚠ FAIL-CLOSED GÜVENLİK KAPISI DEVREYE GİRDİ (other/none)                  ║
+╚════════════════════════════════════════════════════════════════════════════════════════════╝
+  System 1 karar modeli 'Adım 2 (Problem)' aşamasında seçenek kümesinde güvenli bir karşılık bulamadı (other/none olasılığı: %94.0, en yüksek güven: %94.0). Uydurma TRIZ önerisi üretmemek için akış fail-closed ilkesiyle güvenli biçimde sonlandırıldı.
+
+╔════════════════════════════════════════════════════════════════════════════════════════════╗
+║                 ADIM 4 — OYUNLAŞTIRILMIŞ TRIZ & SYSTEM 1 KARNESİ (TUR #3)                  ║
+╚════════════════════════════════════════════════════════════════════════════════════════════╝
+  Niyet / Problem: Bugün akşam yemeğinde ne pişirsem?
+  Karar Modeli   : Google Gemini Decisions API (gemini-decision-1) [gemini-decision-1]
+
+  Adım                │ Model #1 (%Güven)        │ Senin Seçimin (%Model) │ Ceza   │ Yanıt(ms)
+  ───────────────────┼──────────────────────────┼────────────────────────┼────────┼──────────
+  Adım 2 (Problem)    │ %94 Diğer / Kapsam Dışı  │ Diğer / Kapsam Dışı (… │ 0 puan │   108.5 ms
+
+  ── 🏆 Oyunlaştırma Skoru ve Rozetler ──
+  • Toplam Ceza Puanı : 0 ceza puanı
+  • Toplam Deneyim    : 35 XP (Model Uyum Oranı: %100.0)
+  • Mühendislik Ünvanı: Fail-Closed Sınır Muhafızı (S-Seviye)
+  • Rozetler          : [Kusursuz System 1 Senkronu] [Fail-Closed Muhafızı] [Işık Hızı Refleksi (<350 ms)] [Çoklu Senaryo Ustası (Tur 3)]
+
+┌─ ÇOKLU TUR OTURUM ÖZETİ ──────────────────────────────────────────────────────────────────
+│ Tamamlanan Tur Sayısı : 3 tur (7 paralel karar)
+│ Toplam Ceza Puanı     : 2 ceza puanı
+│ Toplam Kazanılan XP   : 225 XP (Ortalama Uyum: %93.7)
+│ Ortalama System 1 Hızı: 130.19 ms / karar
+│ Kazanılan Rozetler    : Işık Hızı Refleksi (<350 ms) | Kusursuz System 1 Senkronu | TRIZ Çelişki Avcısı | Çoklu Senaryo Ustası (Tur 2) | Fail-Closed Muhafızı | Çoklu Senaryo Ustası (Tur 3)
+└───────────────────────────────────────────────────────────────────────────────────────────
+```
+
 ---
 
 ## 6. Test ve Harness Doğrulaması (`ruby bin/kontrol`)
 
-Tüm birim testleri (`test/`) sahte HTTP taşıyıcılar ve sahte karar istemcileriyle **ağ bağlantısına ihtiyaç duymadan (%100 offline)** çalışır:
+Tüm birim testleri (`test/`) sahte HTTP taşıyıcılar ve sahte karar istemcileriyle **ağ bağlantısına ihtiyaç duymadan (%100 offline)** çalışır (tam çıktı: [`logs/kontrol_ve_minitest_ciktisi.txt`](logs/kontrol_ve_minitest_ciktisi.txt)):
 
 ```bash
 # Tam doğrulama kapısı (.ruby-version + ruby -c + Secret Taraması + Anayasa + Minitest):
 ruby bin/kontrol
 
-# Doğrudan Minitest paketini çalıştırma:
+# Alternatif test komutları:
+rake test
 ruby -Ilib -Itest test/run_all.rb
+```
+
+```text
+Run options: --seed 65360
+
+# Running:
+
+..................
+
+Finished in 0.004590s, 3921.6540 runs/s, 238349.4181 assertions/s.
+
+18 runs, 1094 assertions, 0 failures, 0 errors, 0 skips
+
+------------------------------------------------------------
+[BAŞARILI] Tüm Harness kontrolleri ve Minitest birim testleri YEŞİL!
+------------------------------------------------------------
 ```
