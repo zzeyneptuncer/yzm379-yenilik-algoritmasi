@@ -1,0 +1,153 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# bin/kontrol — Otomatik Harness Doğrulama Kancası
+# Çalıştırma: ruby bin/kontrol
+
+require 'rbconfig'
+
+KOK_DIZIN = File.expand_path('..', __dir__)
+RUBY_BIN = RbConfig.ruby
+
+ZORUNLU_DOSYALAR = %w[
+  .ruby-version
+  AGENTS.md
+  CLAUDE.md
+  README.md
+  yenilik.rb
+  lib/triz_matrisi.rb
+  lib/decision_client.rb
+  lib/karne_hesaplayici.rb
+  lib/terminal_ui.rb
+  lib/yenilik_oyunu.rb
+  test/triz_matrisi_test.rb
+  test/decision_client_test.rb
+  test/karne_hesaplayici_test.rb
+  test/yenilik_oyunu_test.rb
+].freeze
+
+ANAYASA_YASAKLARI = [
+  {
+    desen: /\bdef\s+(?:self\.)?method_missing\b/,
+    aciklama: 'MADDE 3 İHLALİ: method_missing kullanımı kesinlikle yasaktır!'
+  },
+  {
+    desen: /\bdef\s+(?:self\.)?respond_to_missing\?\b/,
+    aciklama: 'MADDE 3 İHLALİ: respond_to_missing? kullanımı kesinlikle yasaktır!'
+  },
+  {
+    desen: /^\s*class\s+(?:Object|String|Integer|Float|Numeric|Symbol|Array|Hash|Kernel|BasicObject)\b/,
+    aciklama: 'MADDE 3 İHLALİ: Ruby çekirdek sınıflarına monkey patch (açık sınıf) müdahalesi yasaktır!'
+  }
+].freeze
+
+GIZLI_ANAHTAR_DESENLERI = [
+  /\bAIza[0-9A-Za-z\-_]{30,}\b/,
+  /\bsk-or-v1-[0-9a-f]{32,}\b/,
+  /\bsk-[A-Za-z0-9]{32,}\b/,
+  /\bts_live_[A-Za-z0-9_\-]{20,}\b/
+].freeze
+
+def baslik(metin)
+  puts "\n=== #{metin} ==="
+end
+
+def calistir
+  hatalar = []
+
+  baslik('1/5 Zorunlu Dosyalar ve .ruby-version Denetimi')
+  ZORUNLU_DOSYALAR.each do |yol|
+    tam = File.join(KOK_DIZIN, yol)
+    if File.exist?(tam)
+      puts "  [OK] #{yol}"
+    else
+      hatalar << "Eksik dosya: #{yol}"
+      puts "  [EKSİK] #{yol}"
+    end
+  end
+
+  surum_yolu = File.join(KOK_DIZIN, '.ruby-version')
+  if File.exist?(surum_yolu)
+    surum = File.read(surum_yolu).strip
+    if surum.start_with?('3.4')
+      puts "  [OK] .ruby-version = #{surum} (Aktif Ruby: #{RUBY_VERSION})"
+    else
+      hatalar << ".ruby-version 3.4 olmalı (bulunan: #{surum})"
+    end
+  end
+
+  baslik('2/5 Ruby Sözdizimi Denetimi (ruby -c)')
+  ruby_dosyalari = Dir.glob(File.join(KOK_DIZIN, '{yenilik.rb,bin/kontrol,lib/**/*.rb,test/**/*.rb}')).sort
+  ruby_dosyalari.each do |tam_yol|
+    goreceli = tam_yol.sub("#{KOK_DIZIN}/", '').sub("#{KOK_DIZIN}\\", '')
+    gecerli = system(RUBY_BIN, '-c', tam_yol, out: File::NULL, err: :out)
+    if gecerli
+      puts "  [OK] #{goreceli}"
+    else
+      hatalar << "Sözdizimi hatası: #{goreceli}"
+      puts "  [HATA] #{goreceli}"
+    end
+  end
+
+  baslik('3/5 Gizli Anahtar (Secret Leak) ve ENV.fetch Denetimi')
+  taranacaklar = Dir.glob(File.join(KOK_DIZIN, '{yenilik.rb,AGENTS.md,README.md,lib/**/*.rb,test/**/*.rb}')).sort
+  taranacaklar.each do |tam_yol|
+    next unless File.file?(tam_yol)
+
+    icerik = File.read(tam_yol)
+    GIZLI_ANAHTAR_DESENLERI.each do |desen|
+      if icerik.match?(desen)
+        goreceli = tam_yol.sub("#{KOK_DIZIN}/", '').sub("#{KOK_DIZIN}\\", '')
+        hatalar << "GİZLİ ANAHTAR SIZINTISI ŞÜPHESİ: #{goreceli}"
+      end
+    end
+  end
+
+  istemci_kodu = File.read(File.join(KOK_DIZIN, 'lib/decision_client.rb'))
+  if istemci_kodu.match?(/\benv\.fetch\(|\bENV\.fetch\(/)
+    puts '  [OK] API anahtarı ENV.fetch(...) üzerinden okunuyor, gömülü anahtar bulunmadı.'
+  else
+    hatalar << 'MADDE 2 İHLALİ: lib/decision_client.rb içinde ENV.fetch kullanımı bulunamadı!'
+  end
+
+  baslik('4/5 Statik Anayasa Denetimi (method_missing & Monkey Patch Yasağı)')
+  kaynaklar = Dir.glob(File.join(KOK_DIZIN, '{yenilik.rb,lib/**/*.rb}')).sort
+  kaynaklar.each do |tam_yol|
+    icerik = File.read(tam_yol)
+    goreceli = tam_yol.sub("#{KOK_DIZIN}/", '').sub("#{KOK_DIZIN}\\", '')
+
+    unless icerik.include?('# frozen_string_literal: true')
+      hatalar << "#{goreceli}: '# frozen_string_literal: true' eksik!"
+    end
+
+    ANAYASA_YASAKLARI.each do |kural|
+      if icerik.match?(kural[:desen])
+        hatalar << "#{goreceli}: #{kural[:aciklama]}"
+      end
+    end
+  end
+  puts '  [OK] frozen_string_literal, method_missing ve monkey patch kontrolleri temiz.' if hatalar.empty?
+
+  baslik('5/5 Ağsız Minitest Birim Test Paketi (test/run_all.rb)')
+  test_komutu_basarili = system(
+    RUBY_BIN,
+    "-I#{File.join(KOK_DIZIN, 'lib')}",
+    "-I#{File.join(KOK_DIZIN, 'test')}",
+    File.join(KOK_DIZIN, 'test/run_all.rb')
+  )
+  hatalar << 'Minitest birim testlerinden en az biri başarısız oldu!' unless test_komutu_basarili
+
+  puts "\n------------------------------------------------------------"
+  if hatalar.empty?
+    puts '[BAŞARILI] Tüm Harness kontrolleri ve Minitest birim testleri YEŞİL!'
+    puts '------------------------------------------------------------'
+    exit 0
+  else
+    puts "[BAŞARISIZ] #{hatalar.size} doğrulama hatası tespit edildi:"
+    hatalar.each_with_index { |h, i| puts "  #{i + 1}. #{h}" }
+    puts '------------------------------------------------------------'
+    exit 1
+  end
+end
+
+calistir

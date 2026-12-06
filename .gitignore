@@ -1,0 +1,12 @@
+# Gizli anahtarlar ve yerel ortam dosyaları (ASLA commitlenmez)
+.env
+.env.*
+*.key
+*.pem
+*.secret
+
+# Geçici dosyalar ve işletim sistemi kalıntıları
+.DS_Store
+Thumbs.db
+tmp/
+coverage/
