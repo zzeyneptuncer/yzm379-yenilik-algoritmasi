@@ -43,6 +43,7 @@ ANAYASA_YASAKLARI = [
 
 GIZLI_ANAHTAR_DESENLERI = [
   /\bAIza[0-9A-Za-z\-_]{30,}\b/,
+  /\bAQ\.[0-9A-Za-z\-_]{20,}\b/,
   /\bsk-or-v1-[0-9a-f]{32,}\b/,
   /\bsk-[A-Za-z0-9]{32,}\b/,
   /\bts_live_[A-Za-z0-9_\-]{20,}\b/
