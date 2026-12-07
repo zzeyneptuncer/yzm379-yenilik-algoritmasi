@@ -157,7 +157,7 @@ module YenilikAlgoritmasi
         satir = @input.gets
         return nil if satir.nil?
 
-        temiz = satir.strip
+        temiz = satir.delete_prefix("\uFEFF").strip
         return nil if CIKIS_KOMUTLARI.include?(temiz.downcase)
 
         if temiz.match?(/\A[hH][1-5]\z/)
@@ -214,7 +214,7 @@ module YenilikAlgoritmasi
         girdi = @input.gets
         return nil if girdi.nil?
 
-        temiz = girdi.strip
+        temiz = girdi.delete_prefix("\uFEFF").strip
         return nil if CIKIS_KOMUTLARI.include?(temiz.downcase)
 
         if temiz.match?(/\A\d+\z/)
@@ -263,7 +263,7 @@ module YenilikAlgoritmasi
       yanit = @input.gets
       return false if yanit.nil?
 
-      %w[e evet y yes].include?(yanit.strip.downcase)
+      %w[e evet y yes].include?(yanit.delete_prefix("\uFEFF").strip.downcase)
     end
   end
 end
